@@ -1,0 +1,32 @@
+func canAddMeal(reserveTime:String)->(Bool, String) {
+        let showComp = Calendar.current.dateComponents([.day,.month,.year], from: self.showDate)
+        let ddate = Calendar.current.date(from: showComp)
+        let cComp = Calendar.current.dateComponents([.day,.month,.year], from: Date())
+        let cdate = Calendar.current.date(from: cComp)
+        
+        if cdate == ddate {
+            return (false, "\(StringConstant.mealCantaddforCDate.value())\n\(StringConstant.chooseFutureDate.value())")
+        }
+        
+        var cal = Calendar.current
+        cal.timeZone = .current
+        cal.locale = .current
+        if let expireDate = cal.date(byAdding: .day, value: 1, to: Date()) {
+            let show = cal.component(.day, from: self.showDate)
+            
+            if show == expireDate.day {
+                let format = DateFormatter()
+                format.locale = .current
+                format.timeZone = .current
+                format.dateFormat = "HH:mm"
+                let cDate = format.string(from: Date())
+                if let rTime = format.date(from: reserveTime), let cTime = format.date(from: cDate) {
+                    if rTime < cTime {
+                        format.dateFormat = "h:mm a"
+                        return (false, "\(StringConstant.orderChooseTimeWasBefore.value()) \(format.string(from: rTime)).\n\(StringConstant.chooseFutureDate.value())")
+                    }
+                }
+            }
+        }
+        return (true, "")
+    }
